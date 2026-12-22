@@ -124,7 +124,6 @@ public final class PhysicsGuard implements Listener {
         }
         if (!data.isSupported(block) && !onSiftSoil(block)) {
             block.breakNaturally();
-            return;
         }
     }
 }
