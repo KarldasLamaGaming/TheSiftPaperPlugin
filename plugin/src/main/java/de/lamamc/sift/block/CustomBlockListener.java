@@ -9,6 +9,7 @@ import de.lamamc.sift.core.ToolType;
 import de.lamamc.sift.core.WoodRules;
 import de.lamamc.sift.item.SiftItems;
 import de.lamamc.sift.world.SiftWorlds;
+import io.papermc.paper.event.block.BlockBreakBlockEvent;
 import io.papermc.paper.event.player.PlayerPickBlockEvent;
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -202,7 +203,24 @@ public final class CustomBlockListener implements Listener {
         changed.forEach(this::checkNeighborsLater);
     }
 
-    /** Paper fires this when a block is destroyed by water, pistons or physics; plants drop Sift items. */
+    /**
+     * Flowing ichor, water or lava and pistons break plants through this event, not through BlockDestroyEvent. Without
+     * it the stand-in would drop its vanilla item (string for the plants).
+     */
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onBreakByBlock(BlockBreakBlockEvent event) {
+        CustomBlock custom = registry.at(event.getBlock());
+        if (custom == null) {
+            return;
+        }
+        event.getDrops().clear();
+        event.setExpToDrop(0);
+        drop(event.getBlock().getLocation(), DropRoller.roll(settings.profile(custom.id()).drops(), "the_sift:" + custom.id(),
+                true, false, 0, ToolType.NONE, ThreadLocalRandom.current()));
+        checkNeighborsLater(event.getBlock());
+    }
+
+    /** Paper fires this when a block is destroyed by physics or commands; plants drop Sift items. */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onDestroy(BlockDestroyEvent event) {
         CustomBlock custom = registry.at(event.getBlock());
@@ -259,6 +277,7 @@ public final class CustomBlockListener implements Listener {
     // ---- support ------------------------------------------------------------------------------------
 
     private void checkNeighborsLater(Block block) {
+        PhysicsGuard.tickFluidsLater(plugin, block);
         Bukkit.getScheduler().runTask(plugin, () -> {
             checkSupport(block.getRelative(BlockFace.UP));
             checkSupport(block.getRelative(BlockFace.DOWN));

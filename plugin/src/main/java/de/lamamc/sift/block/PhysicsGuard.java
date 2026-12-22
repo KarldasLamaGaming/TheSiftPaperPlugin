@@ -49,6 +49,11 @@ public final class PhysicsGuard implements Listener {
         }
         if (isCustom(block)) {
             event.setCancelled(true);
+            // a custom block was just set here (event about itself, not about a neighbor): the fluids around it have to
+            // notice, or flowing ichor stays forever after a block has been placed onto its source
+            if (block.equals(event.getSourceBlock())) {
+                tickFluidsLater(plugin, block);
+            }
             return;
         }
         List<Block> vanillaNeighbors = null;
@@ -119,6 +124,20 @@ public final class PhysicsGuard implements Listener {
             block.breakNaturally();
             return;
         }
+        tickFluid(block, data);
+    }
+
+    /** Next tick, the fluids next to a block that changed without block updates flow on or drain. */
+    static void tickFluidsLater(Plugin plugin, Block block) {
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            for (BlockFace face : FACES) {
+                Block neighbor = block.getRelative(face);
+                tickFluid(neighbor, neighbor.getBlockData());
+            }
+        });
+    }
+
+    private static void tickFluid(Block block, BlockData data) {
         if (block.isLiquid() || data instanceof Waterlogged waterlogged && waterlogged.isWaterlogged()) {
             block.fluidTick();
         }
