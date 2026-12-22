@@ -4,6 +4,7 @@ import de.lamamc.sift.block.BlockSettings;
 import de.lamamc.sift.block.BreakSpeedListener;
 import de.lamamc.sift.block.CustomBlockListener;
 import de.lamamc.sift.block.CustomBlockRegistry;
+import de.lamamc.sift.block.FluidTicker;
 import de.lamamc.sift.block.MappingEntry;
 import de.lamamc.sift.block.PhysicsGuard;
 import de.lamamc.sift.bootstrap.SiftBootstrap;
@@ -99,12 +100,13 @@ public final class SiftPlugin extends JavaPlugin implements Listener {
             return state == null ? null : state.data();
         });
         getServer().getPluginManager().registerEvents(this, this);
-        getServer().getPluginManager().registerEvents(new CustomBlockListener(this, blocks, blockSettings, items), this);
+        FluidTicker fluids = new FluidTicker(this);
+        getServer().getPluginManager().registerEvents(new CustomBlockListener(this, blocks, blockSettings, items, fluids), this);
         BreakSpeedListener breakSpeed = new BreakSpeedListener(blocks, blockSettings);
         getServer().getPluginManager().registerEvents(breakSpeed, this);
         breakSpeed.start(this, Math.max(0, getConfig().getInt("custom-blocks.break-speed-target-ticks", 2)));
         getServer().getPluginManager().registerEvents(
-                new PhysicsGuard(this, blocks, blockSettings.placeOnlyInSift()), this);
+                new PhysicsGuard(this, blocks, fluids, blockSettings.placeOnlyInSift()), this);
         getServer().getPluginManager().registerEvents(new ItemMenuListener(items, SiftCommand.ITEMS_PERMISSION), this);
         recipes = new SiftRecipes(items, getConfig().getConfigurationSection("portals.recipes"),
                 getConfig().getDefaults() == null ? null : getConfig().getDefaults().getConfigurationSection("portals.recipes"), getLogger());

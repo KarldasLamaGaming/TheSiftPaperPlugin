@@ -7,7 +7,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.BlockData;
-import org.bukkit.block.data.Waterlogged;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -23,7 +22,7 @@ import org.bukkit.plugin.Plugin;
  *
  * <p>Paper fires a BlockPhysicsEvent for a changed block before it updates the shapes of its neighbors.
  * If a custom block is next to it, the event is cancelled; the vanilla neighbors then get the important
- * part of their update one tick later: blocks that lost their support break, liquids flow.
+ * part of their update: blocks that lost their support break one tick later, liquids flow on ({@link FluidTicker}).
  */
 public final class PhysicsGuard implements Listener {
 
@@ -33,12 +32,14 @@ public final class PhysicsGuard implements Listener {
     private final Plugin plugin;
     private final CustomBlockRegistry registry;
     private final boolean siftOnly;
+    private final FluidTicker fluids;
 
     /** @param siftOnly guard only the Sift (custom blocks cannot be placed elsewhere) */
-    public PhysicsGuard(Plugin plugin, CustomBlockRegistry registry, boolean siftOnly) {
+    public PhysicsGuard(Plugin plugin, CustomBlockRegistry registry, FluidTicker fluids, boolean siftOnly) {
         this.plugin = plugin;
         this.registry = registry;
         this.siftOnly = siftOnly;
+        this.fluids = fluids;
     }
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
@@ -52,7 +53,7 @@ public final class PhysicsGuard implements Listener {
             // a custom block was just set here (event about itself, not about a neighbor): the fluids around it have to
             // notice, or flowing ichor stays forever after a block has been placed onto its source
             if (block.equals(event.getSourceBlock())) {
-                tickFluidsLater(plugin, block);
+                fluids.scheduleAround(block);
             }
             return;
         }
@@ -73,6 +74,7 @@ public final class PhysicsGuard implements Listener {
             return;
         }
         event.setCancelled(true);
+        fluids.scheduleAround(block);
         if (vanillaNeighbors != null) {
             List<Block> toUpdate = vanillaNeighbors;
             Bukkit.getScheduler().runTask(plugin, () -> toUpdate.forEach(this::followUp));
@@ -122,24 +124,6 @@ public final class PhysicsGuard implements Listener {
         }
         if (!data.isSupported(block) && !onSiftSoil(block)) {
             block.breakNaturally();
-            return;
-        }
-        tickFluid(block, data);
-    }
-
-    /** Next tick, the fluids next to a block that changed without block updates flow on or drain. */
-    static void tickFluidsLater(Plugin plugin, Block block) {
-        Bukkit.getScheduler().runTask(plugin, () -> {
-            for (BlockFace face : FACES) {
-                Block neighbor = block.getRelative(face);
-                tickFluid(neighbor, neighbor.getBlockData());
-            }
-        });
-    }
-
-    private static void tickFluid(Block block, BlockData data) {
-        if (block.isLiquid() || data instanceof Waterlogged waterlogged && waterlogged.isWaterlogged()) {
-            block.fluidTick();
         }
     }
 }

@@ -56,13 +56,16 @@ public final class CustomBlockListener implements Listener {
     private final BlockSettings settings;
     private final SiftItems items;
     private final PlantSupport support;
+    private final FluidTicker fluids;
 
-    public CustomBlockListener(Plugin plugin, CustomBlockRegistry registry, BlockSettings settings, SiftItems items) {
+    public CustomBlockListener(Plugin plugin, CustomBlockRegistry registry, BlockSettings settings, SiftItems items,
+                               FluidTicker fluids) {
         this.plugin = plugin;
         this.registry = registry;
         this.settings = settings;
         this.support = new PlantSupport(settings, registry);
         this.items = items;
+        this.fluids = fluids;
     }
 
     // ---- placing ------------------------------------------------------------------------------------
@@ -277,7 +280,7 @@ public final class CustomBlockListener implements Listener {
     // ---- support ------------------------------------------------------------------------------------
 
     private void checkNeighborsLater(Block block) {
-        PhysicsGuard.tickFluidsLater(plugin, block);
+        fluids.scheduleAround(block);
         Bukkit.getScheduler().runTask(plugin, () -> {
             checkSupport(block.getRelative(BlockFace.UP));
             checkSupport(block.getRelative(BlockFace.DOWN));
