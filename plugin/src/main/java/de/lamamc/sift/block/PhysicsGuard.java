@@ -74,6 +74,9 @@ public final class PhysicsGuard implements Listener {
             return;
         }
         event.setCancelled(true);
+        // the block itself too: a fluid whose supply above dried up is told only through its own event, without it
+        // ichor that fell down next to custom blocks stays forever
+        fluids.schedule(block);
         fluids.scheduleAround(block);
         if (vanillaNeighbors != null) {
             List<Block> toUpdate = vanillaNeighbors;
