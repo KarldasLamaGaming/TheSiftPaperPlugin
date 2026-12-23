@@ -6,6 +6,9 @@ The original has no such items, so the art is generated here once and committed.
 sonorous-deepslate grey. Replace the PNGs in pack-src/resourcepack-overlay/assets/the_sift/textures/item/
 with hand-made ones at any time (same names).
 
+The keys themselves are 3D models (scripts/gen_item_models_3d.py, alpha.42n); their flat icons drawn here are only the
+particle textures.
+
 Compass frames follow vanilla: sift_compass_16 points straight ahead (up), the needle turns clockwise by
 11.25 degrees per frame (20 = up-right, 24 = right, 00 = down, 08 = left).
 
@@ -20,7 +23,6 @@ from PIL import Image
 PACK = Path("pack-src/resourcepack/assets/the_sift/textures/block")
 ASSETS = Path("pack-src/resourcepack-overlay/assets/the_sift")
 OUT = ASSETS / "textures/item"
-KEYS = ("echo_resonator", "soul_ember_core", "void_resonator", "ancient_resonator")
 
 
 def rgb(value):
@@ -165,9 +167,6 @@ def main():
     for i, im in enumerate(compass_frames()):
         im.save(OUT / f"sift_compass_{i:02d}.png")
         write_json(ASSETS / f"models/item/sift_compass_{i:02d}.json", generated(f"sift_compass_{i:02d}"))
-    for key in KEYS:
-        write_json(ASSETS / f"models/item/{key}.json", generated(key))
-        write_json(ASSETS / f"items/{key}.json", {"model": {"type": "minecraft:model", "model": "the_sift:item/" + key}})
     # needle on the lodestone target; without one (never set yet) it spins like a compass in the nether
     write_json(ASSETS / "items/sift_compass.json", {"model": {
         "type": "minecraft:condition", "property": "minecraft:has_component", "component": "minecraft:lodestone_tracker",
