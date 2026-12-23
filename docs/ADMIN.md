@@ -467,7 +467,7 @@ am besten eine frische Sift-Welt.
 Beim ersten Start mit der Sift sucht das Plugin in der Nähe von 0/0 (±96 Blöcke) die flachste Stelle,
 gleicht das Gelände an (Fundament, Klippen an beiden Enden, niedriger Vorplatz vor den Öffnungen) und
 setzt das Haupt-Portal des Originals. Der Ankunftspunkt steht im Weltspeicher der Sift
-(`the_sift:portal_anchor`); `/sift tp` nutzt ihn. Das Portal wird nur einmal gebaut, auch nach Neustarts.
+(`the_sift:portal_anchor`); `/sift tp` nutzt ihn. Wer per Teleport in einem offenen Portal landet, muss erst heraustreten, bevor es ihn mitnimmt (ab alpha.42m). Das Portal wird nur einmal gebaut, auch nach Neustarts.
 Weiden halten danach 12 Blöcke, verlassene Portale 28 Blöcke Abstand vom Portal (plus 15 Blöcke Rand).
 Die Öffnung des Haupt-Portals (20 × 6) ist der Ausgang der Sift und immer offen, siehe Portale.
 
