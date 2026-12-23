@@ -707,8 +707,8 @@ frei sind, dann 6 Irrlichter aus den vier Spawnern; Tod ohne Beute.
 /sift temple spawners clear temple-1
 /sift temple spawners reset temple-1
 ```
-- [ ] **Aussehen:** leuchtender türkiser Kern mit Auge, acht violette Splitter kreisen, grauer Ring dreht gegenläufig,
-      Schweif pendelt; beim Schuss weiten sich die Splitter, beim Blinken schrumpft es weg.
+- [ ] **Aussehen:** dunkle Kristallwespe mit leuchtenden türkisen Augen, vier Flügel schlagen, vier violette Splitter
+      kreisen, Hinterleib pendelt; beim Schuss schnellt der Stachel nach vorn, beim Blinken schrumpft es weg.
 - [ ] **Verhalten:** hält etwa 10 Blöcke Abstand, schwebt über einem, kreist; kommt man nah, weicht es zurück.
 - [ ] **Splitter:** langsam, folgt einem leicht, weicht man seitlich aus, verfehlt er; trifft er, 2,5 Herzen; prallt an
       Wänden ab (verschwindet). Ohne Sichtlinie schießt es nicht.
