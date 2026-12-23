@@ -794,8 +794,10 @@ Mit `enabled: false` bleiben neue Städte Vanilla; vorhandene Portale bleiben re
 
 ### Charoit-Irrlicht (ab alpha.42d, `mobs.charoite_wisp`)
 
-Eigener Mob (nicht im Original) für Zone 3 der Brut-Spawner (innerer Ringgang an der Arena): ein schwebender Kern aus
-Sculk-Licht mit acht kreisenden Charoit-Splittern, Schieferring darüber, leuchtet. 18 Leben.
+Eigener Mob (nicht im Original) für Zone 3 der Brut-Spawner (innerer Ringgang an der Arena): eine schwebende
+Kristallwespe aus Charoit, 18 Leben. Aussehen ab alpha.42o: dunkler Körper, leuchtende Sculk-Augen und Gelenke, vier
+schlagende Flügel, Kristallzacken auf dem Rücken, gekrümmter Hinterleib mit Stachel, vier kreisende Splitter. Beim
+Schuss schnellt der Stachel nach vorn (davor: Kern aus Sculk-Licht mit acht Splittern und Schieferring).
 - **Verhalten:** Sucht den nächsten Spieler (Überleben/Abenteuer) in `aggro-range` (24) Blöcken, schwebt in
   `preferred-distance` (10) Blöcken Abstand und `hover-height` (3) über ihm, kreist langsam, weicht unter `min-distance`
   (7) zurück. Schießt alle `shoot-cooldown-ticks` (40) einen Charoit-Splitter (`shard-damage` 5, langsam, lenkt
@@ -810,8 +812,9 @@ Sculk-Licht mit acht kreisenden Charoit-Splittern, Schieferring darüber, leucht
 - **Name:** „Charoit-Irrlicht“ / „Charoite Wisp“ (Pack `entity.the_sift.charoite_wisp`, auch in Todesmeldungen).
 - **Technik:** unsichtbare Biene ×1,5 (Hitbox etwa 1,05 × 0,9, Modell etwa 1,2 Blöcke hoch), alle Bienen-Goals entfernt,
   ohne Schwerkraft. Modell, Textur und Animationen (idle, attack, blink) erzeugt `scripts/gen_charoite_wisp.py`
-  (packgen-Ressourcen `mobs/charoite_wisp.*`); eine eigene PNG gleichen Aufbaus kann die Textur ersetzen.
-- `/sift debug selftest` prüft Rig (17 Würfel), Animationen, Namen in beiden Sprachen und meldet die Mischung von Zone 3.
+  (packgen-Ressourcen `mobs/charoite_wisp.*`), danach `./gradlew :packgen:importOwnMobs` (braucht die Original-Jar
+  nicht). `light` je Würfel ist seine Leuchtkraft (0 bis 15). Eine eigene PNG gleichen Aufbaus kann die Textur ersetzen.
+- `/sift debug selftest` prüft Rig (24 Würfel), Animationen, Namen in beiden Sprachen und meldet die Mischung von Zone 3.
 
 ## Drops und Erze
 

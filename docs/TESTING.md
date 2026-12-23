@@ -693,7 +693,7 @@ Für schnelle Tests `rifts.natural.first-delay-ticks: 200` und `interval-ticks: 
 
 ## Mobs: Charoit-Irrlicht (ab alpha.42d)
 
-**Smoke-Test** (ohne Spieler): Selbsttest „Charoit-Irrlicht: 17 Würfel, Animationen idle/attack/blink, Name
+**Smoke-Test** (ohne Spieler): Selbsttest „Charoit-Irrlicht: 24 Würfel, Animationen idle/attack/blink, Name
 „Charoit-Irrlicht“ / „Charoite Wisp““, „Brut-Zone 3: [charoite_wisp, dark_sniffer]“; alte Config `[dark_sniffer]` →
 „old defaults replaced … (alpha42d)“. `/sift spawn charoite_wisp`: Name `{translate: "entity.the_sift.charoite_wisp"}`,
 schwebt ohne Ziel auf 1,5 Blöcke über dem Boden; `/damage … 2` → 4 Blöcke weggeblinkt, zweiter Treffer in der
