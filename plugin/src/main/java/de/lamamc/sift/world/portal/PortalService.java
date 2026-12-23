@@ -196,6 +196,11 @@ public final class PortalService implements Listener {
         return new BoundingBox(minX, frame.minY() + 1, minZ, maxX, frame.minY() + frame.height() - 1, maxZ).expand(-1.0E-7);
     }
 
+    /** Whether a player standing at these feet coordinates touches the portal surface. */
+    static boolean standsIn(PortalFrame frame, double x, double y, double z) {
+        return surfaceBox(frame).overlaps(new BoundingBox(x - 0.3, y, z - 0.3, x + 0.3, y + 1.8, z + 0.3));
+    }
+
     private void transfer(Entity entity, SiftPortal portal) {
         // the display rig of a Sift mob rides it; it is rebuilt after the trip
         if (entity.getPersistentDataContainer().has(de.lamamc.sift.mob.MobManager.MOB_KEY)) {
@@ -267,6 +272,27 @@ public final class PortalService implements Listener {
                         }
                     }
                 }));
+    }
+
+    /**
+     * A teleport that ends inside an open portal (/sift tp and /tp to the main portal's arrival point) counts as an
+     * arrival: without this the portal sent the player straight back out (alpha.42m).
+     */
+    @EventHandler(priority = org.bukkit.event.EventPriority.MONITOR, ignoreCancelled = true)
+    public void onTeleport(PlayerTeleportEvent event) {
+        Location to = event.getTo();
+        boolean placed = event.getCause() == PlayerTeleportEvent.TeleportCause.PLUGIN
+                || event.getCause() == PlayerTeleportEvent.TeleportCause.COMMAND; // an ender pearl may go through
+        if (!placed || to == null || to.getWorld() == null) {
+            return;
+        }
+        for (SiftPortal portal : registry.all(to.getWorld())) {
+            if (portal.state() == PortalState.OPEN && standsIn(portal.frame(), to.getX(), to.getY(), to.getZ())) {
+                guard.arrived(event.getPlayer().getUniqueId());
+                event.getPlayer().getPersistentDataContainer().set(EXIT_REQUIRED, PersistentDataType.BOOLEAN, true);
+                return;
+            }
+        }
     }
 
     /** Whoever logs in standing in the portal they arrived through stays put until they step out. */

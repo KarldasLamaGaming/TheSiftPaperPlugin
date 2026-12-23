@@ -409,7 +409,7 @@ public final class SiftPlugin extends JavaPlugin implements Listener {
     private void updateConfig() {
         org.bukkit.configuration.file.FileConfiguration config = getConfig();
         // alpha.37: recipes and loot chances; alpha.42c: single German texts become de/en sections
-        for (String version : List.of("alpha37", "alpha42c", "alpha42d", "alpha42f", "alpha42i")) {
+        for (String version : List.of("alpha37", "alpha42c", "alpha42d", "alpha42f", "alpha42i", "alpha42m")) {
             java.io.InputStream migration = getResource("migrations/" + version + ".yml");
             if (migration != null && config.getDefaults() != null) {
                 org.bukkit.configuration.file.YamlConfiguration old = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
