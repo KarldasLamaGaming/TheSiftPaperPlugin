@@ -44,7 +44,8 @@ final class MobRigImporter {
 
     /**
      * Own mobs that are not in the original at all (alpha.42d Charoite Wisp): their texture is ours too
-     * (packgen resources mobs/&lt;id&gt;.png, scripts/gen_charoite_wisp.py), and every cube glows.
+     * (packgen resources mobs/&lt;id&gt;.png, scripts/gen_charoite_wisp.py). Their cubes give off the light named in
+     * the geo file ("light", 0 to 15), full brightness without it.
      */
     static final java.util.Set<String> OWN_TEXTURES = java.util.Set.of("charoite_wisp");
 
@@ -69,6 +70,19 @@ final class MobRigImporter {
     private static final String TEXTURES = "assets/the_sift/textures/entity/";
 
     private MobRigImporter() {
+    }
+
+    /** Only the mobs that are entirely ours: model, texture and animations come from the packgen resources, no jar needed. */
+    static void runOwn(Path pack, Path mobData) throws IOException {
+        Path assets = pack.resolve("assets/the_sift");
+        for (String mob : OWN_TEXTURES) {
+            JsonObject rig = convert(resource("mobs/" + mob + ".geo.json").getAsJsonObject());
+            Main.writeJson(mobData.resolve(mob + ".rig.json"), rig);
+            Main.writeJson(mobData.resolve(mob + ".animation.json"), resource("mobs/" + mob + ".animation.json"));
+            Main.deleteTree(assets.resolve("models/item/mob/" + mob));
+            Main.deleteTree(assets.resolve("items/mob/" + mob));
+            ownTexture(mob, rig.getAsJsonArray("cubes"), rig, assets);
+        }
     }
 
     static void run(ZipFile zip, Path pack, Path mobData, ImportReport report) throws IOException {
@@ -161,7 +175,7 @@ final class MobRigImporter {
         return bytes.toByteArray();
     }
 
-    /** A mob with our own texture: the PNG from the packgen resources, every cube model full bright. */
+    /** A mob with our own texture: the PNG from the packgen resources, every cube model gives off its light. */
     private static void ownTexture(String variant, JsonArray cubes, JsonObject rig, Path assets) throws IOException {
         Path png = assets.resolve("textures/item/mob/" + variant + ".png");
         Files.createDirectories(png.getParent());
@@ -173,10 +187,12 @@ final class MobRigImporter {
         }
         for (int i = 0; i < cubes.size(); i++) {
             String id = "mob/" + variant + "/" + i;
-            JsonObject cubeModel = cubeModel(cubes.get(i).getAsJsonObject(), rig.get("texture_width").getAsInt(),
+            JsonObject cube = cubes.get(i).getAsJsonObject();
+            JsonObject cubeModel = cubeModel(cube, rig.get("texture_width").getAsInt(),
                     rig.get("texture_height").getAsInt(), "the_sift:item/mob/" + variant);
+            int light = cube.has("light") ? cube.get("light").getAsInt() : GLOW_LIGHT;
             for (JsonElement element : cubeModel.getAsJsonArray("elements")) {
-                element.getAsJsonObject().addProperty("light_emission", GLOW_LIGHT);
+                element.getAsJsonObject().addProperty("light_emission", light);
             }
             Main.writeJson(assets.resolve("models/item/" + id + ".json"), cubeModel);
             JsonObject model = new JsonObject();
@@ -264,6 +280,9 @@ final class MobRigImporter {
                 } else {
                     JsonArray uv = cube.getAsJsonArray("uv");
                     outCube.add("uv", array(uv.get(0).getAsDouble(), uv.get(1).getAsDouble()));
+                }
+                if (cube.has("light")) {
+                    outCube.addProperty("light", cube.get("light").getAsInt());
                 }
                 outCube.add("pivot", mirrorPoint(cube.has("pivot") ? vector(cube, "pivot") : new double[3]));
                 outCube.add("rotation", mirrorRotation(vector(cube, "rotation")));

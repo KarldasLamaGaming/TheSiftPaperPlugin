@@ -37,6 +37,16 @@ tasks.register<JavaExec>("importSift") {
     })
 }
 
+// Only our own mobs (packgen resources mobs/, e.g. after scripts/gen_charoite_wisp.py), without the jar of the original.
+tasks.register<JavaExec>("importOwnMobs") {
+    group = "sift"
+    description = "Writes our own mobs into pack-src/"
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass.set(application.mainClass)
+    workingDir = rootDir
+    args("--out", rootDir.resolve("pack-src").path, "--own-mobs", "true")
+}
+
 // The generated datapack is committed; the tests check it, so they have to see changes to it
 tasks.test {
     inputs.dir(rootDir.resolve("pack-src")).withPropertyName("packSrc").optional()

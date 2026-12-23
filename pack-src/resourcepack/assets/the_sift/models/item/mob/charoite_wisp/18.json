@@ -1,0 +1,83 @@
+{
+  "textures": {
+    "0": "the_sift:item/mob/charoite_wisp",
+    "particle": "the_sift:item/mob/charoite_wisp"
+  },
+  "elements": [
+    {
+      "from": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "to": [
+        3.0,
+        3.0,
+        2.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            9.5,
+            3.75,
+            10.25,
+            4.5
+          ],
+          "texture": "#0",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            10.25,
+            3.75,
+            11.0,
+            4.5
+          ],
+          "texture": "#0",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [
+            14.0,
+            3.75,
+            14.5,
+            4.5
+          ],
+          "texture": "#0",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [
+            14.5,
+            3.75,
+            15.0,
+            4.5
+          ],
+          "texture": "#0",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            3.75,
+            4.75,
+            4.5,
+            5.25
+          ],
+          "texture": "#0",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            3.0,
+            4.75,
+            3.75,
+            5.25
+          ],
+          "texture": "#0",
+          "tintindex": 0
+        }
+      },
+      "light_emission": 9
+    }
+  ]
+}

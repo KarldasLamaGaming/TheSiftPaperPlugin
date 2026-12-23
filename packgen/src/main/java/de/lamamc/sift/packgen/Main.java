@@ -56,6 +56,11 @@ public final class Main {
     public static void main(String[] args) throws Exception {
         Map<String, String> options = parseArgs(args);
         Path out = Path.of(require(options, "--out"));
+        if (options.containsKey("--own-mobs")) {
+            MobRigImporter.runOwn(out.resolve("resourcepack"), out.resolve("mob-data"));
+            System.out.println("Imported our own mobs into " + out);
+            return;
+        }
         Path cache = Path.of(options.getOrDefault("--cache", "build/sift-cache"));
         Path jar = obtainJar(require(options, "--jar"), cache);
 
@@ -387,7 +392,7 @@ public final class Main {
         return target;
     }
 
-    private static void deleteTree(Path dir) throws IOException {
+    static void deleteTree(Path dir) throws IOException {
         if (!Files.exists(dir)) {
             return;
         }
