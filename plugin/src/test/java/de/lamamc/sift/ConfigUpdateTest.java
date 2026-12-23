@@ -59,4 +59,20 @@ class ConfigUpdateTest {
         assertEquals(Set.of("B", "G", "A", "S"), server.getConfigurationSection("portals.recipes.soul_ember_core.key").getKeys(false));
         assertEquals("minecraft:netherite_scrap", server.getString("portals.recipes.soul_ember_core.key.A"));
     }
+
+    /** alpha.42m: a server with the old enchanter limits raises everything to maximum + 2 after the update. */
+    @Test
+    void enchanterLimitsOfOldServersAreLifted() {
+        YamlConfiguration server = new YamlConfiguration();
+        server.set("phase4.enchanter.max-boosted-per-item", 2);
+        server.set("phase4.enchanter.max-bonus-per-enchantment.fortune", 1);
+        server.set("phase4.enchanter.max-bonus-per-enchantment.looting", 0); // the admin's own change
+        ConfigUpdate.dropOldDefaults(server, resource("/migrations/alpha42m.yml"));
+        ConfigUpdate.addMissing(server, resource("/config.yml"));
+
+        assertEquals(0, server.getInt("phase4.enchanter.max-boosted-per-item", -1));
+        assertEquals(2, server.getInt("phase4.enchanter.max-bonus-per-enchantment.fortune"));
+        assertEquals(0, server.getInt("phase4.enchanter.max-bonus-per-enchantment.looting"));
+        assertEquals(4, server.getInt("phase4.enchanter.costs.up-to-max.charoite"));
+    }
 }

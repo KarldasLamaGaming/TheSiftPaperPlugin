@@ -7,19 +7,25 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Rules of the Sculk Enchanter (phase 4, alpha.40, phase4.enchanter): it raises an enchantment that is already at its
- * vanilla maximum by one level at a time, up to maximum + {@code maxBonus} (2). Single-level enchantments (Mending,
- * Silk Touch …) and enchantments outside the whitelist cannot be raised; per enchantment the bonus can be lower
- * (Fortune and Looting +1). At most {@code maxBoostedPerItem} enchantments of one item may be above their maximum.
+ * Rules of the Sculk Enchanter (phase 4, alpha.40, phase4.enchanter): it raises an enchantment by one level at a time,
+ * up to its vanilla maximum + {@code maxBonus} (2); since alpha.42m from any level, not only from the maximum.
+ * Single-level enchantments (Mending, Silk Touch …) and enchantments outside the whitelist cannot be raised; per
+ * enchantment the bonus can be lower. {@code maxBoostedPerItem} limits how many enchantments of one item may be above
+ * their maximum (0 = no limit).
  */
 public final class EnchantBoost {
 
-    /** Costs of one step to maximum + 1 and to maximum + 2. */
+    /** Cost of one step. */
     public record Cost(int charoite, int levels) {
     }
 
     public record Settings(int maxBonus, int maxBoostedPerItem, Set<String> singleLevel, Set<String> whitelist,
-                           Map<String, Integer> maxBonusPerEnchantment, List<Cost> costs) {
+                           Map<String, Integer> maxBonusPerEnchantment, Cost upToMax, List<Cost> costs) {
+
+        /** Cost of the step from {@code level}: up to the maximum, or to maximum + 1, + 2 … ({@code costs}). */
+        public Cost costFrom(int level, int vanillaMax) {
+            return level < vanillaMax ? upToMax : costs.get(Math.min(level - vanillaMax, costs.size() - 1));
+        }
 
         /** Bonus allowed for this enchantment (0 = cannot be raised). */
         public int bonusFor(String enchantment, int vanillaMax) {
@@ -34,7 +40,7 @@ public final class EnchantBoost {
     public record Option(String enchantment, int from, int to, Cost cost) {
     }
 
-    public enum Refusal { NOT_AT_MAX, AT_LIMIT, NOT_ALLOWED, TOO_MANY_BOOSTED }
+    public enum Refusal { AT_LIMIT, NOT_ALLOWED, TOO_MANY_BOOSTED }
 
     private EnchantBoost() {
     }
@@ -47,13 +53,11 @@ public final class EnchantBoost {
         if (bonus == 0) {
             return Refusal.NOT_ALLOWED;
         }
-        if (level < max) {
-            return Refusal.NOT_AT_MAX;
-        }
         if (level >= max + bonus) {
             return Refusal.AT_LIMIT;
         }
-        if (level == max && boosted(levels, vanillaMax) >= settings.maxBoostedPerItem()) {
+        if (level == max && settings.maxBoostedPerItem() > 0
+                && boosted(levels, vanillaMax) >= settings.maxBoostedPerItem()) {
             return Refusal.TOO_MANY_BOOSTED;
         }
         return null;
@@ -65,8 +69,7 @@ public final class EnchantBoost {
         for (var entry : levels.entrySet()) {
             String enchantment = entry.getKey();
             if (check(settings, levels, vanillaMax, enchantment) == null) {
-                int step = entry.getValue() - vanillaMax.getOrDefault(enchantment, 1); // 0 = to max + 1
-                Cost cost = settings.costs().get(Math.min(step, settings.costs().size() - 1));
+                Cost cost = settings.costFrom(entry.getValue(), vanillaMax.getOrDefault(enchantment, 1));
                 options.add(new Option(enchantment, entry.getValue(), entry.getValue() + 1, cost));
             }
         }

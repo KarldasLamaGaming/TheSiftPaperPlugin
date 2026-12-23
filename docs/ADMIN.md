@@ -1103,15 +1103,18 @@ Hebt Verzauberungen über das Vanilla-Maximum (`phase4.enchanter`, abschaltbar m
   - Klicken steigert um eine Stufe.
   - Beim Schließen kommt alles zurück ins Inventar.
 - **Regeln:**
-  - Gesteigert wird nur eine Verzauberung, die schon auf dem Vanilla-Maximum steht. Pro Schritt geht es eine Stufe
-    höher, höchstens bis Maximum + `max-bonus` (2).
-  - Höchstens `max-boosted-per-item` (2) Verzauberungen je Gegenstand liegen über dem Maximum.
+  - Gesteigert wird jede mehrstufige Verzauberung, die schon auf dem Gegenstand ist, ab jeder Stufe (ab alpha.42m,
+    vorher erst ab dem Vanilla-Maximum). Pro Schritt geht es eine Stufe höher, höchstens bis Maximum + `max-bonus` (2).
+  - `max-boosted-per-item`: so viele Verzauberungen je Gegenstand dürfen über dem Maximum liegen (0 = unbegrenzt,
+    Standard ab alpha.42m, vorher 2).
   - `single-level` werden nie gesteigert: Reparatur, Behutsamkeit, Unendlichkeit, Wasseraffinität, Entladung, Flamme,
     Mehrfachschuss, beide Flüche.
   - `whitelist` (leer = alle mehrstufigen).
-  - `max-bonus-per-enchantment`: Glück und Plünderung nur +1. Für PvP z. B. `sharpness: 1`, `protection: 0`, `power: 1`.
+  - `max-bonus-per-enchantment`: weniger Bonus für einzelne (Glück und Plünderung ab alpha.42m +2, vorher +1). Für PvP z. B. `sharpness: 1`, `protection: 0`, `power: 1`.
   - Verzauberte Bücher nimmt das Menü nicht.
-- **Kosten:** `costs.plus-1` (8 Charoit, 15 Level) und `costs.plus-2` (16 Charoit, 30 Level).
+- Die Migration `alpha42m` ersetzt auf bestehenden Servern nur unveränderte alte Standardwerte. Sie läuft bei jedem
+  Start: Glück oder Plünderung wieder auf genau 1 (oder das Limit auf genau 2) zu stellen, hält deshalb nicht.
+- **Kosten:** `costs.up-to-max` (4 Charoit, 8 Level je Stufe bis zum Maximum), `costs.plus-1` (8 Charoit, 15 Level) und `costs.plus-2` (16 Charoit, 30 Level).
 - **Amboss:** Mit `anvil-keeps-boost: true` behält ein gesteigerter Gegenstand seine Stufe beim Kombinieren; Vanilla würde
   sie auf das Maximum kürzen. Der Schleifstein entfernt Verzauberungen wie üblich.
 - **Hinweis zur Wirkung:** Schutz über IV bringt durch die Vanilla-Obergrenze für Rüstungsschutz kaum mehr. Schärfe,

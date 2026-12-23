@@ -1034,24 +1034,25 @@ phase4:
     # Langsam drehender Charoit-Kristall über dem Block (nur block-style: block); nicht gespeichert, beim Laden neu
     floating-crystal: true
     ritual-levels: 30
-    # So viele Stufen über das Vanilla-Maximum (Schärfe V → VII); gesteigert wird nur, was schon auf dem Maximum ist,
-    # immer eine Stufe pro Schritt
+    # So viele Stufen über das Vanilla-Maximum (Schärfe V → VII); gesteigert wird ab jeder Stufe (ab alpha.42m, vorher
+    # erst ab dem Maximum), immer eine Stufe pro Schritt
     max-bonus: 2
-    # Höchstens so viele Verzauberungen eines Gegenstands über dem Maximum
-    max-boosted-per-item: 2
-    # Kosten je Schritt: auf Maximum +1 bzw. +2 (Charoit im Menü, Erfahrungslevel des Spielers)
+    # Höchstens so viele Verzauberungen eines Gegenstands über dem Maximum (0 = unbegrenzt)
+    max-boosted-per-item: 0
+    # Kosten je Schritt: bis zum Maximum, auf Maximum +1 bzw. +2 (Charoit im Menü, Erfahrungslevel des Spielers)
     costs:
+      up-to-max: {charoite: 4, levels: 8}
       plus-1: {charoite: 8, levels: 15}
       plus-2: {charoite: 16, levels: 30}
     # Einstufige Verzauberungen, die nie gesteigert werden
     single-level: [mending, silk_touch, infinity, aqua_affinity, channeling, flame, multishot, binding_curse, vanishing_curse]
     # Leer = alle mehrstufigen dürfen gesteigert werden; sonst nur diese (z. B. [unbreaking, efficiency])
     whitelist: []
-    # Weniger Bonus für einzelne Verzauberungen (0 = gar nicht steigerbar). Glück und Plünderung nur +1 (Wirtschaft).
+    # Weniger Bonus für einzelne Verzauberungen (0 = gar nicht steigerbar).
     # Für PvP z. B. sharpness: 1, protection: 0, power: 1 eintragen.
     max-bonus-per-enchantment:
-      fortune: 1
-      looting: 1
+      fortune: 2
+      looting: 2
     # Amboss: gesteigerte Stufen bleiben beim Kombinieren erhalten (Vanilla würde sie auf das Maximum kürzen)
     anvil-keeps-boost: true
     # Der fest verbaute Enchanter im Tempel (ab alpha.41a): erst nutzbar, wenn der Wächter des Tempels besiegt ist

@@ -91,8 +91,9 @@ public final class SculkEnchanters implements Listener {
         if (per != null) {
             per.getKeys(false).forEach(k -> perEnchantment.put(k, Math.max(0, per.getInt(k))));
         }
-        rules = new EnchantBoost.Settings(Math.max(0, c.getInt("max-bonus", 2)), Math.max(1, c.getInt("max-boosted-per-item", 2)),
+        rules = new EnchantBoost.Settings(Math.max(0, c.getInt("max-bonus", 2)), Math.max(0, c.getInt("max-boosted-per-item", 0)),
                 Set.copyOf(c.getStringList("single-level")), Set.copyOf(c.getStringList("whitelist")), perEnchantment,
+                new EnchantBoost.Cost(c.getInt("costs.up-to-max.charoite", 4), c.getInt("costs.up-to-max.levels", 8)),
                 List.of(new EnchantBoost.Cost(c.getInt("costs.plus-1.charoite", 8), c.getInt("costs.plus-1.levels", 15)),
                         new EnchantBoost.Cost(c.getInt("costs.plus-2.charoite", 16), c.getInt("costs.plus-2.levels", 30))));
     }

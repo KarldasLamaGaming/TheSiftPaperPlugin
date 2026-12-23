@@ -1,0 +1,8 @@
+# Defaults of alpha.42l that alpha.42m replaces when a server still has them unchanged (ConfigUpdate): the Sculk Enchanter
+# raises every multi-level enchantment up to maximum + 2, any number per item. Values an admin changed stay.
+phase4:
+  enchanter:
+    max-boosted-per-item: 2
+    max-bonus-per-enchantment:
+      fortune: 1
+      looting: 1
