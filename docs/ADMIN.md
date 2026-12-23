@@ -628,6 +628,11 @@ In Hauptwelt, Nether und End baut das Plugin beim Generieren neuer Chunks je ein
 - **Konsolen außerhalb der Sift:** Klingender Tiefenschiefer darf außerhalb der Sift stehen
   (`custom-blocks.placeable-outside-sift`). Alle anderen Sift-Blöcke bleiben dort gesperrt.
 
+**Aussehen der Schlüssel (ab alpha.42n):** Die vier Schlüssel sind 3D-Modelle aus `scripts/gen_item_models_3d.py`. Jeder hat
+einen Bart, einen Schaft und einen Kopf, der zu seinem Ziel passt: Sculk-Ring mit Echokristall (Oberwelt), Seelenfeuer im
+Schwarzsteinkäfig (Nether), Enderauge mit Drachenflügeln (End), kleiner Portalrahmen (Antike Stadt). Die flachen Texturen
+unten sind bei den Schlüsseln nur noch für Partikel da.
+
 **Texturen ersetzen:** Die Texturen der Schlüssel und des Kompasses hat
 `scripts/gen_portal_item_textures.py` gezeichnet. Eigene PNGs (16 × 16) unter denselben Namen ersetzen
 sie, danach das Resource Pack neu bauen bzw. veröffentlichen:
