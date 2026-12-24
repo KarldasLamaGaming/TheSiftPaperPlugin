@@ -545,9 +545,8 @@ Echo Golem (seit alpha.19):
 
 Dunkler Schnüffler:
 - **Modell:** Im Original ist er der Vanilla-Schnüffler mit eigener Textur. Das Mojang-Modell darf nicht ins
-  öffentliche Repo; hier gibt es ein eigenes, vereinfachtes Modell aus 7 Würfeln (Körper, Kopf, Schnauze, vier
-  Beine), abgeleitet aus der Hitbox. Die Flächen zeigen passende, deckende Bereiche der Original-Textur
-  `dark_sniffer.png` (MIT). Animationen sind eigene: Gehen, Angriff, Schnüffeln, Graben.
+  öffentliche Repo; hier gibt es ein eigenes Modell (seit alpha.42p 24 Würfel mit eigener Textur, vorher 7 Würfel
+  mit Teilen der Original-Textur). Schaden und Tod haben eigene Klänge statt der des Schnüfflers. Animationen sind eigene: Gehen, Angriff, Schnüffeln, Graben.
 - **Basis:** unsichtbarer Eisbär, Größe 1,36 (Hitbox 1,9 × 1,9 statt 1,9 × 1,75). Ein echter Schnüffler
   ginge nicht, weil sein Verhalten über ein „Brain“ läuft, das sich nicht abschalten lässt.
 - **Schallangriff:** wie im Original: Er zieht Getroffene zum Schnüffler heran und macht keinen Schaden (der

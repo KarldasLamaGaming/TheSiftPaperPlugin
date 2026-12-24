@@ -1,6 +1,7 @@
 package de.lamamc.sift.mob.darksniffer;
 
 import de.lamamc.sift.core.mob.DarkSnifferRules;
+import de.lamamc.sift.core.mob.MobSound;
 import de.lamamc.sift.mob.MobManager;
 import de.lamamc.sift.mob.SiftMob;
 import java.util.HashSet;
@@ -454,6 +455,17 @@ final class DarkSniffer extends SiftMob {
         last = now;
     }
 
+    /** Plays every sound of a config list together ("sound volume pitch"); entries that cannot be read are skipped. */
+    private void playSounds(String path) {
+        float voice = voice(ThreadLocalRandom.current());
+        for (String line : config.getStringList(path)) {
+            MobSound sound = MobSound.parse(line);
+            if (sound != null) {
+                playSound(Key.key(sound.key()), sound.volume(), sound.pitch() * voice);
+            }
+        }
+    }
+
     private static float voice(ThreadLocalRandom random) {
         return (random.nextFloat() - random.nextFloat()) * 0.2f + 1.0f;
     }
@@ -461,7 +473,7 @@ final class DarkSniffer extends SiftMob {
     @Override
     protected void hurt(EntityDamageEvent event) {
         if (bear.getHealth() - event.getFinalDamage() > 0) {
-            playSound(Key.key("minecraft", "entity.sniffer.hurt"), 1.0f, voice(ThreadLocalRandom.current()));
+            playSounds("sounds.hurt");
         }
         if (event instanceof EntityDamageByEntityEvent byEntity) {
             Entity damager = byEntity.getDamager();
@@ -475,7 +487,7 @@ final class DarkSniffer extends SiftMob {
 
     @Override
     protected void died() {
-        playSound(Key.key("minecraft", "entity.sniffer.death"), 1.0f, voice(ThreadLocalRandom.current()));
+        playSounds("sounds.death");
     }
 
     @Override

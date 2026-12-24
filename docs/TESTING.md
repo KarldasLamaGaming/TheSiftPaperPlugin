@@ -810,7 +810,7 @@ Gilt für alle Sift-Mobs. Die Modellteile (Item-Displays) werden nie gespeichert
 später.
 - [ ] Einige Sift-Mobs aller Arten an einer Stelle erzeugen, weggehen (Chunks entladen) und zurückkommen:
       keine Fehler in der Konsole, jedes Modell genau einmal da (`/execute if entity @e[type=item_display,distance=..30]`
-      zählt Würfel × Mobs: Blub 7, Sifter 10, Singer 10, Dunkler Schnüffler 7).
+      zählt Würfel × Mobs: Blub 7, Sifter 10, Singer 10, Dunkler Schnüffler 24).
 - [ ] Dasselbe mit Neustart statt Weggehen; und mehrmals schnell hin und her (Elytra) über die Chunk-Grenze.
 - [ ] Einen Sift-Mob töten oder mit `/kill` entfernen: Seine Modellteile verschwinden sofort mit ihm (nach
       einem Tick), es bleibt nichts in der Luft stehen.
@@ -915,9 +915,9 @@ Für die Antike Stadt eine **frische Welt** nehmen (nur neue Chunks bekommen das
 Test in der Sift, Schwierigkeit mindestens Leicht, Überlebensmodus. Werte unter `mobs.dark_sniffer`.
 
 **Aussehen und Animation**
-- [ ] `/sift spawn dark_sniffer` oder Spawn-Ei: eigenes, vereinfachtes Modell (Körper, Kopf, Schnauze, vier
-      Beine) mit der Original-Textur, steht gerade, keine durchsichtigen Löcher. Screenshot bitte.
-      `/sift debug mobs`: Hitbox 1,90 × 1,90, HP 40, 7 Displays.
+- [ ] `/sift spawn dark_sniffer` oder Spawn-Ei: eigenes Modell im Umriss des Schnüfflers (sechs Beine, Schnabel,
+      Hängeohren, leuchtende Augen, Stacheln), steht gerade. Screenshot bitte.
+      `/sift debug mobs`: Hitbox 1,90 × 1,90, HP 40, 24 Displays.
 - [ ] Gehen: Beine schwingen; Biss: Kopf schnappt; vor dem Schallangriff hebt er den Kopf (Schnüffeln);
       beim Graben senkt er den Kopf und scharrt.
 
@@ -965,7 +965,8 @@ Test in der Sift, Schwierigkeit mindestens Leicht, Überlebensmodus. Werte unter
       Sculk. Sie bleiben dort (verschwinden nicht, entfernen sich höchstens 100 Blöcke von dort).
 
 **Basis-Mob schlägt nicht durch** (unsichtbarer Eisbär)
-- [ ] Kein Eisbärbrummen, kein Warnlaut, keine Eisbär-Schritte; nur Schnüffler-Klänge.
+- [ ] Kein Eisbärbrummen, kein Warnlaut, keine Eisbär-Schritte. Treffer und Tod klingen nach Kreischen und Sculk
+      (`mobs.dark_sniffer.sounds`), sonst Schnüffler-Klänge.
 - [ ] Er richtet sich nie auf (auch nicht vor dem Angriff) und schützt keine Jungen; Fische und Füchse lassen
       ihn kalt.
 - [ ] Fisch füttern, Vermehren, Leine: geht nicht.
