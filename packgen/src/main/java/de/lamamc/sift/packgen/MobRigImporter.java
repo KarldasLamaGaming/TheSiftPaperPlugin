@@ -43,11 +43,11 @@ final class MobRigImporter {
     static final java.util.Set<String> OWN_MODELS = java.util.Set.of("dark_sniffer", "charoite_wisp");
 
     /**
-     * Own mobs that are not in the original at all (alpha.42d Charoite Wisp): their texture is ours too
-     * (packgen resources mobs/&lt;id&gt;.png, scripts/gen_charoite_wisp.py). Their cubes give off the light named in
+     * Own mobs whose texture is ours too (packgen resources mobs/&lt;id&gt;.png): the Charoite Wisp, which is not in the
+     * original at all, and since alpha.42p the Dark Sniffer (scripts/gen_&lt;id&gt;.py). Their cubes give off the light named in
      * the geo file ("light", 0 to 15), full brightness without it.
      */
-    static final java.util.Set<String> OWN_TEXTURES = java.util.Set.of("charoite_wisp");
+    static final java.util.Set<String> OWN_TEXTURES = java.util.Set.of("dark_sniffer", "charoite_wisp");
 
     /**
      * Variants made here instead of read from the jar: the carrying echo golem (EchoGolemSoulGlowLayer of the

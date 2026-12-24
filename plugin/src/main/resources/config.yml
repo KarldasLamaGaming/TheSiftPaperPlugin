@@ -839,7 +839,7 @@ mobs:
       attempts: 28
 
   # Dunkler Schnüffler (Original: DarkSnifferEntity). Basis ist ein unsichtbarer Eisbär ohne eigenes Verhalten.
-  # Modell: eigenes, vereinfachtes Modell auf der Original-Textur (nicht das Vanilla-Sniffer-Modell).
+  # Modell und Textur sind eigene (scripts/gen_dark_sniffer.py, nicht das Vanilla-Sniffer-Modell).
   # Hilfsgeister (Allays) in der Sift (ab alpha.31, Original 1.1.1): alle 80 Ticks für einen Spieler in der Sift bis zu
   # 18 Stellen 34–80 Blöcke entfernt, 6 Blöcke über dem Boden; die erste Stelle in einem der Biome entscheidet:
   # mit der Chance des Bioms erscheint eine Gruppe, höchstens bis zur Grenze im Umkreis (96 × 48 Blöcke).
@@ -862,6 +862,15 @@ mobs:
     base-scale: 1.36
     model-scale: 1.0
     shadow-radius: 1.0
+    # Klänge bei Schaden und Tod: "Klang Lautstärke Tonhöhe", alle Einträge spielen gleichzeitig (ab alpha.42p; vorher die
+    # Laute des Vanilla-Schnüfflers, die wie ein Eisbär brummen)
+    sounds:
+      hurt:
+        - minecraft:entity.phantom.hurt 0.9 0.6
+        - minecraft:block.sculk_catalyst.break 1.0 0.8
+      death:
+        - minecraft:entity.phantom.death 1.0 0.55
+        - minecraft:block.sculk_catalyst.break 1.0 0.6
     attributes:
       max-health: 40.0
       # Tempo im Leerlauf; beim Jagen chase-movement-speed, Wegfaktor chase-speed (Original 0,1 / 0,3 / 1,2)

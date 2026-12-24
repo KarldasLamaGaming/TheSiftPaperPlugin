@@ -728,7 +728,10 @@ Schlüssel abschalten: `portals.keys.enabled: false` (Neustart). Dann öffnen nu
 
 ### Dunkler Schnüffler
 
-Basis Eisbär (Größe 1,36), eigenes vereinfachtes Modell auf der Original-Textur. Feindlich gegen Spieler und
+Basis Eisbär (Größe 1,36, stumm). Modell, Textur und Animationen sind eigene (ab alpha.42p, 33 Würfel):
+`scripts/gen_dark_sniffer.py`, danach `./gradlew :packgen:importOwnMobs`. Sechs Beine, Knochenmaske mit leuchtenden
+Augen, aufklappendes Maul, Sculk-Mantel und Licht zwischen den Rippen. Klänge bei Schaden und Tod:
+`mobs.dark_sniffer.sounds` (Klang, Lautstärke, Tonhöhe). Feindlich gegen Spieler und
 normale Schnüffler in 32 Blöcken (Biss 7, Schallwelle zieht heran, ohne Schaden), gräbt Sculk nach
 Sculkblumensamen, infiziert normale Schnüffler, die auf Sculk graben (nach 30 s werden sie zu Dunklen
 Schnüfflern; Log-Zeile). Spawnt beim Generieren: 1–2 je neuer Sculk-Region an der Oberfläche der Sift.

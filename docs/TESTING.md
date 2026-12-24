@@ -965,7 +965,8 @@ Test in der Sift, Schwierigkeit mindestens Leicht, Überlebensmodus. Werte unter
       Sculk. Sie bleiben dort (verschwinden nicht, entfernen sich höchstens 100 Blöcke von dort).
 
 **Basis-Mob schlägt nicht durch** (unsichtbarer Eisbär)
-- [ ] Kein Eisbärbrummen, kein Warnlaut, keine Eisbär-Schritte; nur Schnüffler-Klänge.
+- [ ] Kein Eisbärbrummen, kein Warnlaut, keine Eisbär-Schritte. Treffer und Tod klingen nach Kreischen und Sculk
+      (`mobs.dark_sniffer.sounds`), sonst Schnüffler-Klänge.
 - [ ] Er richtet sich nie auf (auch nicht vor dem Angriff) und schützt keine Jungen; Fische und Füchse lassen
       ihn kalt.
 - [ ] Fisch füttern, Vermehren, Leine: geht nicht.

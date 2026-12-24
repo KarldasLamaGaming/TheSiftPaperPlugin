@@ -1,0 +1,83 @@
+{
+  "textures": {
+    "0": "the_sift:item/mob/dark_sniffer",
+    "particle": "the_sift:item/mob/dark_sniffer"
+  },
+  "elements": [
+    {
+      "from": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "to": [
+        1.2,
+        11.0,
+        2.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.8333,
+            4.6667,
+            6.9167,
+            5.5833
+          ],
+          "texture": "#0",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            6.9167,
+            4.6667,
+            7.0,
+            5.5833
+          ],
+          "texture": "#0",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [
+            6.5,
+            4.6667,
+            6.6667,
+            5.5833
+          ],
+          "texture": "#0",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [
+            6.6667,
+            4.6667,
+            6.8333,
+            5.5833
+          ],
+          "texture": "#0",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            15.5,
+            7.0,
+            15.5833,
+            7.1667
+          ],
+          "texture": "#0",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            15.4167,
+            7.0,
+            15.5,
+            7.1667
+          ],
+          "texture": "#0",
+          "tintindex": 0
+        }
+      },
+      "light_emission": 0
+    }
+  ]
+}
