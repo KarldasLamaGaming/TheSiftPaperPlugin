@@ -122,7 +122,7 @@ public final class SiftCommand {
                                     return Command.SINGLE_SUCCESS;
                                 }))))
                 .then(new PortalCommand(plugin.portals(), plugin.consoles(), plugin.getConfig().getInt("portals.frame-radius", 10),
-                        plugin::shrineSites)
+                        plugin::shrineSites, plugin.cities())
                         .node().requires(SiftCommand::admin))
                 .then(mobCommand().spawnNode().requires(SiftCommand::admin))
                 .then(accessCommand().node().requires(SiftCommand::admin))

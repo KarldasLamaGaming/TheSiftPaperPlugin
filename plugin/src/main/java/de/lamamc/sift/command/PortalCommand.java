@@ -9,6 +9,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import de.lamamc.sift.core.portal.PortalFrame;
 import de.lamamc.sift.core.portal.PortalState;
 import de.lamamc.sift.world.SiftWorlds;
+import de.lamamc.sift.world.portal.AncientCityPortals;
 import de.lamamc.sift.world.portal.PortalService;
 import de.lamamc.sift.world.portal.PortalUnlocks;
 import de.lamamc.sift.world.portal.PortalSurface;
@@ -23,6 +24,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.BiFunction;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -41,19 +43,24 @@ final class PortalCommand {
     private final SonorousConsoles consoles;
     private final int frameRadius;
     private final java.util.function.Function<World, de.lamamc.sift.core.portal.PortalSites> sites;
+    /** Null while portals.ancient-city is off. */
+    private final AncientCityPortals cities;
 
     PortalCommand(PortalService portals, SonorousConsoles consoles, int frameRadius,
-                  java.util.function.Function<World, de.lamamc.sift.core.portal.PortalSites> sites) {
+                  java.util.function.Function<World, de.lamamc.sift.core.portal.PortalSites> sites, AncientCityPortals cities) {
         this.portals = portals;
         this.consoles = consoles;
         this.frameRadius = frameRadius;
         this.sites = sites;
+        this.cities = cities;
     }
 
     LiteralArgumentBuilder<CommandSourceStack> node() {
         return Commands.literal("portal")
                 .then(Commands.literal("create")
                         .then(Commands.argument("pos", ArgumentTypes.blockPosition()).executes(this::create)))
+                .then(Commands.literal("register-cities")
+                        .then(Commands.argument("positions", StringArgumentType.greedyString()).executes(this::registerCities)))
                 .then(byId("lock", this::lock))
                 .then(byId("activate", this::activate))
                 .then(byId("deactivate", this::deactivate))
@@ -245,6 +252,44 @@ final class PortalCommand {
         sender.sendRichMessage("<green>Portal <white>" + portal.id() + "</white> angelegt: " + f.width() + " × " + f.height()
                 + ", " + found.size() + " Konsolen, Zustand " + portal.state() + ".");
         return Command.SINGLE_SUCCESS;
+    }
+
+    /** "x z x z …": registers the portals of generated Ancient Cities that are missing in the list, one after the other. */
+    private int registerCities(CommandContext<CommandSourceStack> ctx) {
+        CommandSender sender = ctx.getSource().getSender();
+        if (cities == null) {
+            sender.sendRichMessage("<red>Portale in Antiken Städten sind aus (portals.ancient-city.enabled).");
+            return 0;
+        }
+        List<Integer> numbers = new ArrayList<>();
+        try {
+            for (String part : StringArgumentType.getString(ctx, "positions").trim().split("[ ,]+")) {
+                numbers.add(Integer.parseInt(part));
+            }
+        } catch (NumberFormatException e) {
+            numbers.clear();
+        }
+        if (numbers.isEmpty() || numbers.size() % 2 != 0) {
+            sender.sendRichMessage("<red>Bitte Paare aus X und Z angeben, zum Beispiel: <gray>-1137 379 3239 2052");
+            return 0;
+        }
+        World world = Bukkit.getWorlds().getFirst();
+        CompletableFuture<Void> chain = CompletableFuture.completedFuture(null);
+        for (int i = 0; i < numbers.size(); i += 2) {
+            int x = numbers.get(i);
+            int z = numbers.get(i + 1);
+            chain = chain.thenCompose(done -> cities.registerAt(world, x, z)).handle((result, error) -> {
+                sender.sendRichMessage("<gray>Antike Stadt bei <white>" + x + " " + z + "</white>: " + (error != null
+                        ? "<red>Fehler (" + error.getMessage() + ")" : switch (result) {
+                            case REGISTERED -> "<green>Portal angemeldet";
+                            case KNOWN -> "<green>war schon angemeldet";
+                            case NO_CONSOLES -> "<red>keine 8 Konsolen im Umkreis von 24 Blöcken";
+                            case NO_FRAME -> "<red>Konsolen da, aber kein Rahmen gefunden";
+                        }));
+                return null;
+            });
+        }
+        return numbers.size() / 2;
     }
 
     /** The frame through this block or one of the frame blocks next to it (the scan starts low and at the sides). */
