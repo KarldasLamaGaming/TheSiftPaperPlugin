@@ -8,6 +8,7 @@ import de.lamamc.sift.core.temple.TempleLayout;
 import de.lamamc.sift.core.temple.TempleSites;
 import de.lamamc.sift.core.temple.TempleWalk;
 import de.lamamc.sift.world.SiftWorlds;
+import de.lamamc.sift.world.LongText;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -45,7 +46,6 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.loot.LootTable;
 import org.bukkit.loot.Lootable;
-import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
 
 /**
@@ -251,8 +251,8 @@ public final class TempleRegistry implements Listener {
 
     public void start(World sift) {
         this.sift = sift;
-        this.bindings = AltarBindings.parse(sift.getPersistentDataContainer().get(ALTAR_BINDINGS, PersistentDataType.STRING));
-        String stored = sift.getPersistentDataContainer().get(KEY, PersistentDataType.STRING);
+        this.bindings = AltarBindings.parse(LongText.get(sift.getPersistentDataContainer(), ALTAR_BINDINGS));
+        String stored = LongText.get(sift.getPersistentDataContainer(), KEY);
         if (stored != null) {
             for (String line : stored.split("\n")) {
                 Temple t = Temple.parse(line);
@@ -267,7 +267,7 @@ public final class TempleRegistry implements Listener {
                 }
             }
         }
-        String waiting = sift.getPersistentDataContainer().get(PENDING, PersistentDataType.STRING);
+        String waiting = LongText.get(sift.getPersistentDataContainer(), PENDING);
         if (waiting != null) {
             for (String line : waiting.split("\n")) {
                 String[] p = line.trim().split(" ");
@@ -280,7 +280,7 @@ public final class TempleRegistry implements Listener {
                 }
             }
         }
-        String spawnerText = sift.getPersistentDataContainer().get(SPAWNERS, PersistentDataType.STRING);
+        String spawnerText = LongText.get(sift.getPersistentDataContainer(), SPAWNERS);
         if (spawnerText != null) {
             for (String line : spawnerText.split("\n")) {
                 String[] p = line.trim().split(" ", 3);
@@ -379,17 +379,17 @@ public final class TempleRegistry implements Listener {
     private void save() {
         StringBuilder text = new StringBuilder();
         temples.values().forEach(t -> text.append(t.serialize()).append('\n'));
-        sift.getPersistentDataContainer().set(KEY, PersistentDataType.STRING, text.toString());
+        LongText.set(sift.getPersistentDataContainer(), KEY, text.toString());
         StringBuilder waiting = new StringBuilder();
         pending.forEach(s -> waiting.append(s.siteId()).append(' ').append(s.chunkX()).append(' ').append(s.chunkZ()).append('\n'));
-        sift.getPersistentDataContainer().set(PENDING, PersistentDataType.STRING, waiting.toString());
+        LongText.set(sift.getPersistentDataContainer(), PENDING, waiting.toString());
         StringBuilder spawnerText = new StringBuilder();
         spawnerStates.forEach((id, states) -> {
             for (int i = 0; i < states.length; i++) {
                 spawnerText.append(id).append(' ').append(i).append(' ').append(states[i].serialize()).append('\n');
             }
         });
-        sift.getPersistentDataContainer().set(SPAWNERS, PersistentDataType.STRING, spawnerText.toString());
+        LongText.set(sift.getPersistentDataContainer(), SPAWNERS, spawnerText.toString());
     }
 
     public List<Temple> all() {
@@ -417,7 +417,7 @@ public final class TempleRegistry implements Listener {
 
     public void saveBindings() {
         if (sift != null) {
-            sift.getPersistentDataContainer().set(ALTAR_BINDINGS, PersistentDataType.STRING, bindings.serialize());
+            LongText.set(sift.getPersistentDataContainer(), ALTAR_BINDINGS, bindings.serialize());
         }
     }
 

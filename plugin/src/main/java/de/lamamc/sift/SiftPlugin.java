@@ -53,6 +53,7 @@ public final class SiftPlugin extends JavaPlugin implements Listener {
     private MainPortalBuilder mainPortal;
     private de.lamamc.sift.world.portal.PortalService portals;
     private de.lamamc.sift.world.portal.SonorousConsoles consoles;
+    private de.lamamc.sift.world.portal.AncientCityPortals cities;
     private final java.util.Map<String, de.lamamc.sift.world.portal.ShrinePopulator> shrines = new java.util.HashMap<>();
     private Messages messages;
     private de.lamamc.sift.world.access.SiftGate gate;
@@ -230,7 +231,7 @@ public final class SiftPlugin extends JavaPlugin implements Listener {
             siftiteKeeper.start();
         }
         if (getConfig().getBoolean("portals.ancient-city.enabled", true)) {
-            de.lamamc.sift.world.portal.AncientCityPortals cities = new de.lamamc.sift.world.portal.AncientCityPortals(this, blocks,
+            cities = new de.lamamc.sift.world.portal.AncientCityPortals(this, blocks,
                     portals, getConfig().getInt("portals.frame-radius", 10), getLogger());
             getServer().getPluginManager().registerEvents(cities, this);
             cities.start();
@@ -723,6 +724,11 @@ public final class SiftPlugin extends JavaPlugin implements Listener {
 
     public SiftItems items() {
         return items;
+    }
+
+    /** Null while portals.ancient-city is off. */
+    public de.lamamc.sift.world.portal.AncientCityPortals cities() {
+        return cities;
     }
 
     public de.lamamc.sift.world.portal.SonorousConsoles consoles() {

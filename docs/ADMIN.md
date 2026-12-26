@@ -647,6 +647,7 @@ sie, danach das Resource Pack neu bauen bzw. veröffentlichen:
 | Befehl | Wirkung |
 |---|---|
 | `/sift portal create <x y z>` | Rahmen aus Verstärktem Tiefenschiefer an dieser Stelle als Portal anlegen; Konsolen im Umkreis gehören dazu. Nicht in der Sift. |
+| `/sift portal register-cities <x z x z …>` | Portale schon generierter Antiker Städte der Hauptwelt nachträglich anmelden (ab alpha.42q), z. B. mit den Koordinaten aus „no portal frame found“ im Log. Lädt die Chunks selbst, mehrfach ausführen schadet nicht. |
 | `/sift portal lock [id]` | Wieder schlafen legen (Konsolen im Horn-Modus, Fläche zu); danach braucht es wieder einen Schlüssel. Für Portale aus Spieltests (seit alpha.37). |
 | `/sift portal activate [id]` | Öffnen wie mit dem Schlüssel (Konsolen erwachen, Zündung, etwa 15 s); bei offenem Portal: Fläche erneuern |
 | `/sift portal deactivate [id]` | Schließen; Konsolen bleiben wach. Das Haupt-Portal der Sift bleibt immer offen. |
@@ -793,6 +794,8 @@ das Portal des Originals. Es wird beim Generieren registriert (`city-…` in `/s
 „Ancient City portal … registered“). Seit alpha.37 öffnet es nur der **Antike Resonator**
 (`portals.keys.ancient-city`), der mit 1 % in den Truhen der Antiken Stadt liegt und kein Rezept hat. Die
 frühere Melodie und das Buch „Lied der Tiefe“ gibt es nicht mehr.
+Bis alpha.42p blieb das Portal beim Vorgenerieren (Chunky) oft unangemeldet, weil die Chunks sofort wieder entladen
+wurden; seit alpha.42q lädt das Plugin sie dafür kurz nach. Ältere Städte: `/sift portal register-cities`.
 Mit `enabled: false` bleiben neue Städte Vanilla; vorhandene Portale bleiben registriert.
 
 ### Charoit-Irrlicht (ab alpha.42d, `mobs.charoite_wisp`)

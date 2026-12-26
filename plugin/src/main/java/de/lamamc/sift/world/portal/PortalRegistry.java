@@ -1,5 +1,6 @@
 package de.lamamc.sift.world.portal;
 
+import de.lamamc.sift.world.LongText;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -7,7 +8,6 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
-import org.bukkit.persistence.PersistentDataType;
 
 /** The portals of every world, kept in each world's persistent data (one line per portal). Main thread. */
 public final class PortalRegistry {
@@ -21,7 +21,7 @@ public final class PortalRegistry {
 
     private static Map<String, SiftPortal> load(World world) {
         Map<String, SiftPortal> portals = new ConcurrentHashMap<>();
-        String stored = world.getPersistentDataContainer().get(KEY, PersistentDataType.STRING);
+        String stored = LongText.get(world.getPersistentDataContainer(), KEY);
         if (stored != null) {
             for (String line : stored.split("\n")) {
                 SiftPortal portal = SiftPortal.parse(line);
@@ -41,7 +41,7 @@ public final class PortalRegistry {
         StringBuilder text = new StringBuilder();
         portals.values().stream().sorted((a, b) -> a.id().compareTo(b.id()))
                 .forEach(p -> text.append(p.serialize()).append('\n'));
-        world.getPersistentDataContainer().set(KEY, PersistentDataType.STRING, text.toString());
+        LongText.set(world.getPersistentDataContainer(), KEY, text.toString());
     }
 
     public List<SiftPortal> all(World world) {

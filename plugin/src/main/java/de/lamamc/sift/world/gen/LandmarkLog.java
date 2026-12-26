@@ -1,12 +1,12 @@
 package de.lamamc.sift.world.gen;
 
+import de.lamamc.sift.world.LongText;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
-import org.bukkit.persistence.PersistentDataType;
 
 /**
  * What worldgen did with each abandoned portal candidate: built (with the chest position) or rejected
@@ -61,7 +61,7 @@ public final class LandmarkLog {
     }
 
     public void load(World world) {
-        String stored = world.getPersistentDataContainer().get(KEY, PersistentDataType.STRING);
+        String stored = LongText.get(world.getPersistentDataContainer(), KEY);
         if (stored == null) {
             return;
         }
@@ -83,7 +83,7 @@ public final class LandmarkLog {
         for (Entry entry : all()) {
             text.append(entry.serialize()).append('\n');
         }
-        world.getPersistentDataContainer().set(KEY, PersistentDataType.STRING, text.toString());
+        LongText.set(world.getPersistentDataContainer(), KEY, text.toString());
     }
 
     private static long key(int x, int z) {

@@ -9,9 +9,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.Supplier;
 import java.util.logging.Logger;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -38,7 +40,12 @@ public final class AncientCityPortals implements Listener {
     static final String PLACEHOLDER = "minecraft:lodestone";
     private static final NamespacedKey TRANSFORMER = new NamespacedKey("the_sift", "ancient_city_consoles");
     private static final int CONSOLES = 8;
-    private static final int MAX_TRIES = 120;
+    /** Runs that wait for the chunks around the city; after that they are loaded (a pre-generator unloads them at once). */
+    private static final int WAIT_TRIES = 5;
+    /** Blocks around the consoles that can hold the frame: the search radius plus the largest frame. */
+    private static final int FRAME_REACH = 36;
+    /** Blocks around the given position searched for consoles by {@link #registerAt}. */
+    private static final int CONSOLE_REACH = 24;
 
     private final Plugin plugin;
     private final CustomBlockRegistry blocks;
@@ -52,6 +59,8 @@ public final class AncientCityPortals implements Listener {
      */
     private final Map<String, List<int[]>> placed = new ConcurrentHashMap<>();
     private final Map<String, Integer> tries = new ConcurrentHashMap<>();
+    /** The frame search of the last city that is waiting for its chunks: one city after the other. */
+    private CompletableFuture<?> loading = CompletableFuture.completedFuture(null);
 
     public AncientCityPortals(Plugin plugin, CustomBlockRegistry blocks, PortalService portals, int frameRadius, Logger logger) {
         this.plugin = plugin;
@@ -108,10 +117,10 @@ public final class AncientCityPortals implements Listener {
                 String key = entry.getKey() + " " + first[0] + " " + first[1] + " " + first[2];
                 Optional<PortalFrame> frame = findFrame(world, city);
                 if (frame.isEmpty()) {
-                    if (tries.merge(key, 1, Integer::sum) > MAX_TRIES) {
-                        logger.warning("Ancient City at " + first[0] + " " + first[2] + ": no portal frame found, consoles left unregistered");
+                    if (tries.merge(key, 1, Integer::sum) > WAIT_TRIES) {
                         all.removeAll(city);
                         tries.remove(key);
+                        loading = loading.handle((done, error) -> null).thenCompose(done -> registerLoaded(world, city));
                     }
                     continue;
                 }
@@ -122,9 +131,76 @@ public final class AncientCityPortals implements Listener {
         }
     }
 
-    private void registerCity(World world, PortalFrame f, List<int[]> consoles) {
+    /** Loads the chunks around the consoles, then looks for the frame once more. */
+    private CompletableFuture<Void> registerLoaded(World world, List<int[]> city) {
+        int[] first = city.getFirst();
+        return withChunks(world, first[0], first[2], CONSOLE_REACH + FRAME_REACH, () -> {
+            Optional<PortalFrame> frame = findFrame(world, city);
+            if (frame.isPresent()) {
+                registerCity(world, frame.get(), city);
+            } else {
+                logger.warning("Ancient City at " + first[0] + " " + first[2] + ": no portal frame found, consoles left unregistered");
+            }
+            return null;
+        });
+    }
+
+    public enum Repair { REGISTERED, KNOWN, NO_CONSOLES, NO_FRAME }
+
+    /**
+     * Registers the portal of a city that is already generated (missed while a pre-generator ran, or generated just
+     * before a restart): finds the consoles around this position and their frame. Main thread.
+     */
+    public CompletableFuture<Repair> registerAt(World world, int x, int z) {
+        return withChunks(world, x, z, CONSOLE_REACH + FRAME_REACH, () -> {
+            List<int[]> consoles = findConsoles(world, x, z);
+            if (consoles.size() < CONSOLES) {
+                return Repair.NO_CONSOLES;
+            }
+            return findFrame(world, consoles).map(f -> registerCity(world, f, consoles) ? Repair.REGISTERED : Repair.KNOWN)
+                    .orElse(Repair.NO_FRAME);
+        });
+    }
+
+    /** Runs the task on the main thread while all chunks within reach are loaded. */
+    private <T> CompletableFuture<T> withChunks(World world, int x, int z, int reach, Supplier<T> task) {
+        List<int[]> chunks = new ArrayList<>();
+        for (int cx = (x - reach) >> 4; cx <= (x + reach) >> 4; cx++) {
+            for (int cz = (z - reach) >> 4; cz <= (z + reach) >> 4; cz++) {
+                chunks.add(new int[] {cx, cz});
+            }
+        }
+        // the ticket keeps the early chunks loaded until the last one is there
+        CompletableFuture<?>[] loads = chunks.stream()
+                .map(c -> world.getChunkAtAsync(c[0], c[1]).thenAccept(chunk -> chunk.addPluginChunkTicket(plugin)))
+                .toArray(CompletableFuture[]::new);
+        return CompletableFuture.allOf(loads).thenApply(done -> task.get())
+                .whenComplete((result, error) -> chunks.forEach(c -> world.removePluginChunkTicket(c[0], c[1], plugin)));
+    }
+
+    private List<int[]> findConsoles(World world, int x0, int z0) {
+        List<int[]> found = new ArrayList<>();
+        // cities lie below 0; the material check keeps the registry lookup to a few blocks
+        for (int x = x0 - CONSOLE_REACH; x <= x0 + CONSOLE_REACH; x++) {
+            for (int z = z0 - CONSOLE_REACH; z <= z0 + CONSOLE_REACH; z++) {
+                for (int y = world.getMinHeight(); y < 0; y++) {
+                    if (world.getType(x, y, z) != hornConsole.getMaterial()) {
+                        continue;
+                    }
+                    CustomBlock custom = blocks.at(world.getBlockAt(x, y, z));
+                    if (custom != null && custom.id().equals(SonorousConsoles.BLOCK_ID)) {
+                        found.add(new int[] {x, y, z});
+                    }
+                }
+            }
+        }
+        return found;
+    }
+
+    /** False if this frame is a portal already. */
+    private boolean registerCity(World world, PortalFrame f, List<int[]> consoles) {
         if (portals.registry().all(world).stream().anyMatch(p -> p.frame().equals(f))) {
-            return;
+            return false;
         }
         for (int[] c : consoles) {
             Block above = world.getBlockAt(c[0], c[1] + 1, c[2]);
@@ -142,6 +218,7 @@ public final class AncientCityPortals implements Listener {
                 PortalState.LOCKED, List.copyOf(consoles));
         portals.registry().put(world, portal);
         logger.info("Ancient City portal " + portal.id() + " registered at " + c[0] + " " + c[1] + " " + c[2]);
+        return true;
     }
 
     private Optional<PortalFrame> findFrame(World world, List<int[]> consoles) {
